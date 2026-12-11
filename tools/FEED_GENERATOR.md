@@ -1,4 +1,4 @@
-# PhishRadar Feed Generator v1.1
+# PhishRadar Feed Generator v1.2
 
 Requires Python 3.9+; standard library only. Run from repository root. No network, API, database, GitHub Actions or automatic Git publishing.
 
@@ -8,7 +8,7 @@ python3 tools/generate_feeds.py --generate
 python3 tools/generate_feeds.py --check
 ```
 
-The three master files (`emailsenders.txt`, `phishingurls.txt`, `phonenumbers.txt`) are never rewritten. All six outputs are derived solely from current master contents. Version 1.1 compares complete generated content except the valid first-line Singapore timestamp and writes only changed, missing or invalid-timestamp outputs. Unchanged output files retain their exact bytes, timestamps and modification times. A changed master observation can leave some or all derivative contents unchanged. Legacy derivative-only entries are intentionally discarded. This upgrade includes tools only; generate using your actual local master files before committing data changes.
+The three master files (`emailsenders.txt`, `phishingurls.txt`, `phonenumbers.txt`) are never rewritten. All six outputs are derived solely from current master contents. Version 1.2 compares complete generated content except the valid first-line Singapore timestamp and writes only changed, missing or invalid-timestamp outputs. Unchanged output files retain their exact bytes, timestamps and modification times. A changed master observation can leave some or all derivative contents unchanged. Legacy derivative-only entries are intentionally discarded. The v1.2 release adds a public aggregate JSON snapshot and a homepage statistics panel; generate using your actual local master files before committing.
 
 - Email feeds: extract one defensible mailbox, preserve local-part case, lower-case and IDNA-encode DNS domains. Prefer an explicitly delimited mailbox over a display-name address. Keep a known domain when the local part is redacted, empty or invalid. Single-label domains and invalid addresses are not emitted as valid email addresses.
 - `emaildomains.txt`: retain distinct (domain, date, reason) rows, sorted by domain, date, reason; CSV quoting preserves commas. Other feeds contain sorted unique values, one per line.
@@ -20,4 +20,12 @@ The three master files (`emailsenders.txt`, `phishingurls.txt`, `phonenumbers.tx
 
 Historical v1.0 reference snapshot: 2,404 master observations. Six outputs contain respectively 2,019 domain/date/reason rows, 1,649 domains, 1,988 mailboxes, 227 URL hostnames, 247 URL values and 11 phone values. Nine extraction warnings (five unusable mailbox values, one explicit mailbox selection, one URL missing metadata, two variable-host URL templates). Shared-provider review is separate. No historical reconciliation was performed, by owner instruction. Existing public URL/phone data remain publicly disclosed; this is not a privacy scrubber or proof of maliciousness.
 
-Install the three tools files in a separate commit. For daily use run `./tools/update_feeds.sh`; it generates, validates and stages only the nine intelligence paths (unchanged paths do not appear in the staged diff). It refuses a nonempty Git index. Review `git diff --cached`, then commit and push manually if needed. No hook is installed. Do not force-push or reset the whole repository. Roll back the specific feed-generator release commit if needed, resolving conflicts with newer data updates rather than discarding them.
+Install the three tools files in a separate commit. For daily use run `./tools/update_feeds.sh`; it generates, validates and stages only the ten intelligence paths (unchanged paths do not appear in the staged diff). It refuses a nonempty Git index. Review `git diff --cached`, then commit and push manually if needed. No hook is installed. Do not force-push or reset the whole repository. Roll back the specific feed-generator release commit if needed, resolving conflicts with newer data updates rather than discarding them.
+
+## P1: live intelligence statistics
+
+`phishradar-stats.json` is the seventh derivative output. It contains aggregate counts from the same parse as the six feeds, a digest of the three public master files (not individual records), and an ISO 8601 Singapore snapshot generation timestamp. The digest detects changes even when totals are identical. The timestamp and file bytes are retained on no-op runs; missing or invalid JSON is repaired. The six TXT extraction rules and timestamps are unchanged. `--check` now validates all seven outputs.
+
+The homepage fetches this same-origin static JSON once per page load, revalidating its browser cache. Counts are not a real-time stream: they reflect the most recently generated and published snapshot. Missing/invalid JSON hides the counts without breaking search. The dashboard distinguishes historical observations from distinct extracted values, not verified malicious entities.
+
+Initial installation: run `python3 tools/generate_feeds.py --generate` and `--check` before staging. The existing `.gitignore` excludes `*.json`; explicitly track only this public file with `git add -f -- phishradar-stats.json`. Do not relax the general ignore rule. Thereafter the updater stages it normally alongside the nine TXT paths. Review all staged changes and manually commit/push. The updater refuses to run before the initial JSON is tracked or with any existing staged changes. No hook or service is required.

@@ -15,6 +15,7 @@
   <link rel="icon" href="phishradar-logo.webp" type="image/webp">
   <link rel="stylesheet" href="phishradar.css">
   <script src="phishradar.js" defer></script>
+  <script src="phishradar-stats.js" defer></script>
   <title>PhishRadar — Public phishing intelligence</title>
 </head>
 <body data-page="home">
@@ -54,6 +55,24 @@
       <noscript><p class="notice">JavaScript is needed for interactive search. The public lists and feeds below are still available.</p></noscript>
     </section>
 
+    <section class="section intel-stats" aria-labelledby="stats-title">
+      <div class="section-head stats-head">
+        <h2 id="stats-title">Intelligence at a glance</h2>
+        <p>Published dataset · Automatic updates</p>
+      </div>
+      <div class="stats-grid" id="stats-grid" hidden>
+        <div class="stat-card"><span class="stat-label">Historical observations</span><strong class="stat-value" id="stat-total">—</strong><small>All master records</small></div>
+        <div class="stat-card"><span class="stat-label">Email senders</span><strong class="stat-value" id="stat-email_senders">—</strong><small>Distinct extracted mailboxes</small></div>
+        <div class="stat-card"><span class="stat-label">Sender domains</span><strong class="stat-value" id="stat-sender_domains">—</strong><small>Distinct observed domains</small></div>
+        <div class="stat-card"><span class="stat-label">Phishing URLs</span><strong class="stat-value" id="stat-url_values">—</strong><small>Distinct published URL values</small></div>
+        <div class="stat-card"><span class="stat-label">URL hostnames</span><strong class="stat-value" id="stat-url_hostnames">—</strong><small>Distinct observed hostnames</small></div>
+        <div class="stat-card"><span class="stat-label">Phone numbers</span><strong class="stat-value" id="stat-phone_numbers">—</strong><small>Distinct normalized numbers</small></div>
+      </div>
+      <p class="stats-status" id="stats-status" role="status">Loading published statistics…</p>
+      <noscript><p class="notice">Statistics require JavaScript. The public lists remain available below.</p></noscript>
+      <p class="stats-note">Historical observations and distinct feed values are different measures. Observed domains may include legitimate shared providers.</p>
+    </section>
+
     <section id="intelligence" class="section" aria-labelledby="intel-title">
       <div class="section-head">
         <h2 id="intel-title">Intelligence resources</h2>
@@ -69,7 +88,7 @@
       </div>
     </section>
 
-    <section id="report" class="report" aria-labelledby="report-title">
+    <section id="report" class="report" aria-labelledby="report-title" tabindex="-1">
       <div>
         <h2 id="report-title">Help expose phishing</h2>
         <p>Received a suspicious email? Share its full email headers. Remove personal or sensitive information before sending. Recipient details are intended to be redacted before public sharing.</p>
@@ -90,7 +109,7 @@
         <a href="index.html#report">Contact &amp; submissions</a>
         <a href="https://x.com/PhishRadar" rel="noopener noreferrer">X / Twitter</a>
         <a href="https://github.com/phishradar/phishradar.github.io" rel="noopener noreferrer">GitHub</a>
-        <span>v2.0</span>
+        <span>v2.1</span>
       </div>
     </div>
   </footer>

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""PhishRadar Feed Generator v1.1. Python 3.9+, standard library only."""
+"""PhishRadar Feed Generator v1.2. Python 3.9+, standard library only."""
 import argparse
 import csv
 import io
+import hashlib
+import json
 import ipaddress
 import os
 from pathlib import Path
@@ -12,9 +14,11 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
-VERSION = '1.1'
+VERSION = '1.2'
 MASTERS = {'emailsenders.txt':'sender_email','phishingurls.txt':'sender_url','phonenumbers.txt':'phone_number'}
 OUTPUTS = ('emaildomains.txt','emaildomainsfeed.txt','emailsendersfeed.txt','phishingdomainsfeed.txt','phishingurlsfeed.txt','phonenumbersfeed.txt')
+STATS = 'phishradar-stats.json'
+ARTIFACTS = (*OUTPUTS, STATS)
 HEADERS = {
  'emaildomains.txt': ['## Source: https://phishradar.org/emaildomains.txt','## This file contains phishing email domains.','##','## If you just need the email domains or emails only, get it here:','## https://phishradar.org/emaildomainsfeed.txt','## https://phishradar.org/emailsendersfeed.txt','##','## PhishRadar is on X --> https://x.com/phishradar','##'],
  'emaildomainsfeed.txt': ['## Source: https://phishradar.org/emaildomainsfeed.txt',"## This file contains phishing email domains' feed.",'##','## PhishRadar is on X --> https://x.com/phishradar','##'],
@@ -174,7 +178,54 @@ def build(root):
         else: body=''.join(v+'\n' for v in sorted_unique(data[f]))
         outputs[f]=('\n'.join(header)+'\n'+body).encode('utf-8')
     shared=sorted(d for d in data['emaildomainsfeed.txt']|data['phishingdomainsfeed.txt'] if any(d==s or d.endswith('.'+s) for s in SHARED))
-    return raw,outputs,counts,{f:len(data[f]) for f in OUTPUTS},warnings,shared
+    sizes={f:len(data[f]) for f in OUTPUTS}
+    # Digest only public source bytes, with explicit filenames and boundaries.
+    # Counts alone cannot detect a changed observation with identical totals.
+    fingerprint=hashlib.sha256()
+    for f,b in raw.items():
+        fingerprint.update(f.encode('ascii')+b'\0'+hashlib.sha256(b).digest())
+    stats={
+        'schema_version': 1,
+        'generated_at': stamp,
+        'source_sha256': fingerprint.hexdigest(),
+        'observations': {'total':sum(counts.values()),
+                         'email':counts['emailsenders.txt'],
+                         'url':counts['phishingurls.txt'],
+                         'phone':counts['phonenumbers.txt']},
+        'unique': {'email_senders':sizes['emailsendersfeed.txt'],
+                   'sender_domains':sizes['emaildomainsfeed.txt'],
+                   'url_values':sizes['phishingurlsfeed.txt'],
+                   'url_hostnames':sizes['phishingdomainsfeed.txt'],
+                   'phone_numbers':sizes['phonenumbersfeed.txt']},
+    }
+    outputs[STATS]=stats_bytes(stats)
+    return raw,outputs,counts,sizes,warnings,shared
+
+
+def stats_bytes(stats):
+    return (json.dumps(stats,ensure_ascii=True,indent=2,sort_keys=True)+'\n').encode('utf-8')
+
+
+def comparable(f,b):
+    if f==STATS:
+        try:
+            obj=json.loads(b)
+            stamp=datetime.fromisoformat(obj['generated_at'])
+            if stamp.utcoffset()!=timedelta(hours=8) or stamp.isoformat(timespec='seconds')!=obj['generated_at']:
+                return None
+            # Reject malformed/noncanonical data, duplicate JSON keys, extra formatting.
+            if stats_bytes(obj)!=b: return None
+            obj['generated_at']=''
+            return stats_bytes(obj)
+        except (ValueError,UnicodeError,TypeError,KeyError,AttributeError): return None
+    first, sep, body = b.partition(b'\n')
+    prefix=b'## Last Update: '
+    if not sep or not first.startswith(prefix): return None
+    try:
+        stamp=datetime.fromisoformat(first[len(prefix):].decode('ascii'))
+        if stamp.tzinfo is None or stamp.utcoffset()!=timedelta(hours=8): return None
+    except (ValueError,UnicodeError): return None
+    return body
 
 
 def main():
@@ -185,17 +236,8 @@ def main():
     mode.add_argument('--generate',action='store_true',help='rebuild only changed or missing derivatives')
     mode.add_argument('--check',action='store_true',help='verify derivative contents, ignoring generation timestamp')
     args=parser.parse_args(); root=args.root.resolve()
-    def content(b):
-        first, sep, body = b.partition(b'\n')
-        prefix=b'## Last Update: '
-        if not sep or not first.startswith(prefix): return None
-        try:
-            stamp=datetime.fromisoformat(first[len(prefix):].decode('ascii'))
-            if stamp.tzinfo is None or stamp.utcoffset()!=timedelta(hours=8): return None
-        except (ValueError,UnicodeError): return None
-        return body
     try:
-        for f in (*MASTERS,*OUTPUTS):
+        for f in (*MASTERS,*ARTIFACTS):
             p=root/f
             if p.is_symlink() or (p.exists() and not p.is_file()): raise ValueError(f'{f}: expected regular file, not symlink')
         raw,outputs,counts,sizes,warnings,shared=build(root)
@@ -207,20 +249,20 @@ def main():
         print(f'Extraction warnings: {len(warnings)} (master files unchanged)')
         # Compare complete output content except the first, valid SGT timestamp.
         # Unchanged files are not rewritten, preserving their bytes and mtime.
-        originals={f:(root/f).read_bytes() if (root/f).exists() else None for f in OUTPUTS}
-        stale=[f for f,b in outputs.items() if originals[f] is None or content(originals[f])!=content(b)]
+        originals={f:(root/f).read_bytes() if (root/f).exists() else None for f in ARTIFACTS}
+        stale=[f for f,b in outputs.items() if originals[f] is None or comparable(f,originals[f])!=comparable(f,b)]
         if args.check:
             print('FeedCheck='+('FAIL: '+', '.join(stale) if stale else 'PASS'))
             return 1 if stale else 0
-        for f in OUTPUTS:
+        for f in ARTIFACTS:
             print(f'{f}: '+('UPDATE' if f in stale else 'UNCHANGED (timestamp retained)'))
         if args.dry_run:
-            print(f'DryRun=PASS; {len(stale)} feed(s) would change; no files modified'); return 0
+            print(f'DryRun=PASS; {len(stale)} output(s) would change; no files modified'); return 0
         def ensure_stable():
             if any((root/f).read_bytes()!=b for f,b in raw.items()):
                 raise ValueError('Master changed during generation; retry after editing completes')
-            if any((root/f).is_symlink() or ((root/f).read_bytes() if (root/f).exists() else None)!=originals[f] for f in OUTPUTS):
-                raise ValueError('Feed changed during generation; retry after editing completes')
+            if any((root/f).is_symlink() or ((root/f).read_bytes() if (root/f).exists() else None)!=originals[f] for f in ARTIFACTS):
+                raise ValueError('Output changed during generation; retry after editing completes')
         if stale:
             # Prepare changed files and backups before replacing any of them.
             with tempfile.TemporaryDirectory(prefix='.feedgen-',dir=root) as tmp:
@@ -240,7 +282,7 @@ def main():
                     raise
         else:
             ensure_stable()
-        print(f'Generation=PASS; {len(stale)} updated, {len(OUTPUTS)-len(stale)} unchanged; no Git commit or push performed')
+        print(f'Generation=PASS; {len(stale)} updated, {len(ARTIFACTS)-len(stale)} unchanged; no Git commit or push performed')
         return 0
     except (OSError,UnicodeError,csv.Error,ValueError) as exc:
         print('ERROR:',exc,file=sys.stderr); return 1
