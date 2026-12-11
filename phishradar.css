@@ -196,3 +196,19 @@ html:not(.pr-attention-ready) #report:target > .secondary,
 .recent-bottom .stats-note{max-width:570px;margin:0}
 .recent-browse{font-size:13px;white-space:nowrap;padding:8px 15px;flex-shrink:0}
 @media(max-width:650px){.recent-list{grid-template-columns:1fr;gap:9px}.recent-item{padding:12px}.recent-bottom{align-items:flex-start;flex-direction:column;gap:10px}}
+
+/* P3: search-only IOC controls and grouped observations. */
+.search-controls{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr auto;align-items:end;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:12px}
+.search-controls label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);min-width:0}
+.search-controls select,.search-controls input{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font-size:13px;min-height:39px}
+.reset-filters{font-size:12px;min-height:39px;padding:8px 12px;justify-content:center;white-space:nowrap}
+.search-mode-note,.result-host{font-size:12px;color:var(--muted);margin:0 0 12px;overflow-wrap:anywhere}
+.match-label{font-size:11px;color:var(--accent);font-weight:650;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.result-meta{display:flex;flex-wrap:wrap;gap:7px 16px;color:var(--muted);font-size:12px;margin:9px 0 12px}
+.observation-group{border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.observation-group summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:650}
+.observation{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:10px;margin-top:9px;min-width:0}
+.observation-value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:isolate;color:var(--ink)}
+.indicator{unicode-bidi:isolate}.coverage-warning{border-color:#e6ad58!important;color:#ffdcaa!important}
+@media(max-width:760px){.search-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-filters{grid-column:1/-1;justify-self:start}}
+@media(max-width:365px){.search-controls{grid-template-columns:1fr}.reset-filters{grid-column:auto}}

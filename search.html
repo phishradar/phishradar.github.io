@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://phishradar.org/search.html">
   <link rel="icon" href="phishradar-logo.webp" type="image/webp">
-  <link rel="stylesheet" href="phishradar.css?v=2.2">
-  <script src="phishradar.js" defer></script>
+  <link rel="stylesheet" href="phishradar.css?v=2.3">
+  <script src="phishradar.js?v=2.3" defer></script>
   <title>Search PhishRadar</title>
 </head>
 <body data-page="search">
@@ -31,7 +31,7 @@
   <main id="main" class="search-page">
     <p class="eyebrow">Intelligence database</p>
     <h1>Search Phish<span class="accent">Radar</span></h1>
-    <p class="subtitle">Look up reported indicators by keyword, date or reason.</p>
+    <p class="subtitle">Look up reported emails, URLs, domains and phone numbers. Search exact indicators or explore related observations.</p>
 
     <form class="search-form" id="search-form" action="search.html">
       <label class="sr-only" for="search-input">Search phishing intelligence</label>
@@ -42,7 +42,7 @@
       </div>
     </form>
 
-    <p class="notice">A match is a historical reported indicator, not proof that a system is compromised. No match does not establish safety. Do not visit suspicious URLs or call listed numbers.</p>
+    <p class="notice">A match is a historical reported indicator, not proof that a system is compromised. No match does not establish safety. Do not visit suspicious URLs or call listed numbers. Domain relationships may include legitimate shared providers; they are not domain-wide threat verdicts.</p>
 
     <div class="filters" role="group" aria-label="Indicator type">
       <button class="filter" type="button" data-type="all" aria-pressed="true">All indicators</button>
@@ -51,6 +51,15 @@
       <button class="filter" type="button" data-type="phone" aria-pressed="false">Phone numbers</button>
     </div>
 
+    <div class="search-controls" aria-label="Search options">
+      <label>Match mode<select id="match-mode"><option value="smart">Smart / related</option><option value="exact">Exact / normalized</option><option value="keyword">Keyword</option></select></label>
+      <label>From date<input id="date-from" type="date"></label>
+      <label>To date<input id="date-to" type="date"></label>
+      <label>Sort by<select id="sort-results"><option value="relevance">Relevance</option><option value="newest">Newest recorded</option><option value="oldest">Oldest recorded</option></select></label>
+      <button class="secondary reset-filters" id="reset-filters" type="button">Reset filters</button>
+    </div>
+    <p class="search-mode-note" id="search-mode-note">Searches run in your browser.</p>
+    <p class="notice coverage-warning" id="coverage-warning" role="status" hidden></p>
     <p class="results-summary" id="summary" role="status" aria-live="polite">Loading public intelligence records…</p>
     <noscript><p class="notice">JavaScript is required for interactive search. Use the <a href="index.html?attention=intelligence#intelligence">plain-text lists and feeds</a> instead.</p></noscript>
     <div id="results" class="results" aria-label="Search results"></div>
@@ -68,7 +77,7 @@
         <a href="index.html?attention=report#report">Contact &amp; submissions</a>
         <a href="https://x.com/PhishRadar" target="_blank" rel="noopener noreferrer">X / Twitter</a>
         <a href="https://github.com/phishradar/phishradar.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <span>v2.2</span>
+        <span>v2.3</span>
       </div>
     </div>
   </footer>
