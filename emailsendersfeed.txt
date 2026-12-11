@@ -1,4 +1,4 @@
-## Last Update: 2026-12-11T20:12:58+08:00
+## Last Update: 2026-12-11T20:36:30+08:00
 ## Source: https://phishradar.org/emailsendersfeed.txt
 ## This file contains phishing email senders' feed.
 ##
