@@ -7,6 +7,9 @@
 ## PhishRadar is on X --> https://x.com/phishradar
 ##
 sender_email,date_added,reason
+levell6608091995@hotmail.com,2026-12-11,Phishing/Malicious
+qeJKG@mail.kaatsch.de,2026-12-11,Phishing/Malicious
+shikhsalim949@gmail.com,2026-12-11,Phishing/Malicious
 bwbinyel@4e3tx4.com,2025-07-30,Phishing/Malicious
 scott=sprintfwd.com@6406677t.xponential.com,2025-07-30,Phishing/Malicious
 a1.914425524.rudolfo@a1.net,2025-07-30,Phishing/Malicious

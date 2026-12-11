@@ -1,4 +1,4 @@
-## Last Update: 2026-12-11T20:36:30+08:00
+## Last Update: 2026-12-12T00:34:38+08:00
 ## Source: https://phishradar.org/emailsendersfeed.txt
 ## This file contains phishing email senders' feed.
 ##
@@ -981,6 +981,7 @@ legal@uniquereallers.com
 legal@valuzllp.com
 lennyvidali@transformresearchafrica.co.ke
 leraroza2015@yandex.ua
+levell6608091995@hotmail.com
 lewis@taylorhawkes-industry.com
 lfpggkd@nklbdo.de
 liamt@constructedgemy.com
@@ -1517,6 +1518,7 @@ pvorx@degner.co.jp
 q08cyuork@ce88881.tmweb.ru
 qaburok@gmail.com
 qc@iconfructose.com.my
+qeJKG@mail.kaatsch.de
 qnned@mail.ssctv.net
 qt@p-fw.co.jp
 quarantine-noreply@msgsky.net
@@ -1646,6 +1648,7 @@ servshopeetw-6649@jcom.zaq.ne.jp
 settlement.distribution.note@mostwastl.com
 shdjf039@gmail.com
 shellglobal@preditr3.gr
+shikhsalim949@gmail.com
 shimizu.be2@mbk.nifty.com
 shimizu@quart.co.jp
 shinitac20@fapment.com

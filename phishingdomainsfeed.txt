@@ -1,4 +1,4 @@
-## Last Update: 2026-12-11T20:36:30+08:00
+## Last Update: 2026-12-12T00:34:38+08:00
 ## Source: phishradar.org/phishingdomainsfeed.txt
 ## This file contains phishing domains' feed.
 ##
@@ -82,6 +82,7 @@ essolution.net
 eu.docusign.net
 exceptionalsecurity.ca
 exchange.gemini.co.com
+fanlink.to
 fe8.feutstu.com
 floristeriatamira.com
 fore-mining.top
@@ -100,6 +101,7 @@ grupodh.info
 hotelfinancespecialist.com
 hresignsection.wufoo.com
 hub-res.selvas.com
+i.gyazo.com
 icsgeorgia.org
 ieab.totypern.ru
 iie.evlink10.net
@@ -117,6 +119,7 @@ ledger-clearsigning.network
 ledger-clearsignings.com
 ledger.wp3.mobinteg.com
 leposky.com
+library.hira.or.kr
 limalamalaultimadefensa.com.mx
 link.hello.aussiebum.com
 listing-bidsea.com
@@ -225,6 +228,7 @@ www.meta-uptodates.com
 www.migration-meta.com
 www.signnow.com
 www.streetking.cl
+www.te.legra.ph
 www.usd-ro.com
 xljbeqwvir.uticipaish.tech
 yamputazaveda.ountchar.com

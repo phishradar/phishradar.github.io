@@ -1,4 +1,4 @@
-## Last Update: 2026-12-11T20:36:30+08:00
+## Last Update: 2026-12-12T00:34:38+08:00
 ## Source: https://phishradar.org/emaildomains.txt
 ## This file contains phishing email domains.
 ##
@@ -817,6 +817,7 @@ gmail.com,2025-06-19,Subject: Re:Kindly Read/Reply.....
 gmail.com,2025-06-21,Subject: Reconnaissance
 gmail.com,2025-06-23,"Subject: Thanks, REDACTED! We’ve Got Your Invoice"
 gmail.com,2025-06-23,Subject: asd
+gmail.com,2026-12-11,Phishing/Malicious
 gmetr.com,2025-05-30,Subject: Your Parcel has been sent out.
 gmobb.jp,2024-08-30,Unspecified Phishing
 gmv.co.id,2024-10-20,Scam: Financial claim of inherittance as fake next-of-kin
@@ -904,6 +905,7 @@ hotmail.com,2025-01-07,Scam: BTC Extortion from leaked Gemini data
 hotmail.com,2025-01-08,Scam: Request for contact
 hotmail.com,2025-05-05,Phishing [Subject: URGENT: Your account and page will be disable (Account ID: 99999)]
 hotmail.com,2025-05-28,Subject: Re: Let me hear from you today
+hotmail.com,2026-12-11,Phishing/Malicious
 hotmail.it,2025-01-08,Phishing: Fake Blockchain Casino Bonus
 hotrodsonline.com,2025-04-04,Scam
 hrc-oam-ihm-dfw2.emirates.net.ae,2025-06-17,Subject: Delivery Notification: Delivery has failed
@@ -1157,6 +1159,7 @@ mail.dnafund.net,2025-04-04,Scam
 mail.efitfinancial.com,2025-05-02,Phishing [Subject: New Alert]
 mail.efitfinancial.com,2025-07-30,Phishing/Malicious
 mail.freegasco.com,2024-09-09,BTC Extortion from fake Lazarus Group
+mail.kaatsch.de,2026-12-11,Phishing/Malicious
 mail.leads305.com,2024-09-23,Fake $LDO Crypto Scam
 mail.oddle.me,2025-01-08,Phishing: Fake Trust Wallet Notification
 mail.ru,2024-08-12,VIP impersonation request

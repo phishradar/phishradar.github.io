@@ -7,7 +7,9 @@
 ## PhishRadar is on X --> https://x.com/phishradar
 ##
 phone_number,date_added,reason
-8884422079,2025-07-13,(US) Fake Invoice: ETH Coin Purchase
++18432637465,2026-12-11,(US) Fake Amazon Invoice: Gold Coin Purchase
++18597041748,2026-12-11,(US) Fake Invoice: Geek Squad Best Buy Purchase
++18884422079,2025-07-13,(US) Fake Invoice: ETH Coin Purchase
 +4463556975,2024-11-15,(UK) Robocaller/ICA-SG
 +6583366028,2024-11-11,(SG) Robocaller/DBS Bank
 +6583757480,2024-11-11,(SG) Robocaller/DBS Bank

@@ -1,4 +1,4 @@
-## Last Update: 2026-12-11T20:36:30+08:00
+## Last Update: 2026-12-12T00:34:38+08:00
 ## Source: https://phishradar.org/emaildomainsfeed.txt
 ## This file contains phishing email domains' feed.
 ##
@@ -909,6 +909,7 @@ mail.cultivateprm.com
 mail.dnafund.net
 mail.efitfinancial.com
 mail.freegasco.com
+mail.kaatsch.de
 mail.leads305.com
 mail.oddle.me
 mail.ru

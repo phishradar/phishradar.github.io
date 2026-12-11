@@ -7,6 +7,10 @@
 ## PhishRadar is on X --> https://x.com/phishradar
 ##
 sender_url,date_added,reason
+https://i.gyazo.com/[redacted],2025-12-11,https://x.com/phishradar/status/2131045342686871645
+https://fanlink.to/tEvqQpr,2025-12-11,https://x.com/phishradar/status/2131045342686871645
+https://library.hira.or.kr/outlink?moduleId=myrecom&linkType=ibBooksByLoan&targetUrl=https%3A//[REDACTED]-reopens-npE7a.itw-epw.com/rdft6gyuhij-snipped-uhi/%3F%23-snipped-7xSH/[REDACTED]%40[REDACTED],2025-12-11,https://x.com/phishradar/status/2129675294852460853
+https://www.te.legra.ph/DMK-10-25?[redacted],2025-12-11,https://x.com/phishradar/status/2127081361605587117
 https://pub-4034f60c306f466f8f497e12ca4f8395.r2.dev/index.html,2025-02-19,https://x.com/phishradar/status/1892222858799292890
 https://trustwallet.proxydns.com/start.php,2025-02-19,https://x.com/phishradar/status/1892063745893073250
 https://rn91hhwduqdaikqnzun8.lumpnk.ru/Key1?Key2,2025-02-14,https://x.com/phishradar/status/1890445003450650770

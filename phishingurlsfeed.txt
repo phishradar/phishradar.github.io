@@ -1,4 +1,4 @@
-## Last Update: 2026-12-11T20:36:30+08:00
+## Last Update: 2026-12-12T00:34:38+08:00
 ## Source: https://phishradar.org/phishingurlsfeed.txt
 ## This file contains phishing links' feed.
 ##
@@ -108,6 +108,7 @@ https://essolution.net
 https://eu.docusign.net/Signing/EmailStart.aspx?a=56278d86-a3ff-421e-9ef3-c5f6939fdaeb&etti=110&acct=cb9dfd4b-ec9d-46dd-91b2-1f6be4c86508&er=c47c7143-092f-4be4-a332-1eee607f4c1f
 https://exceptionalsecurity.ca
 https://exchange.gemini.co.com
+https://fanlink.to/tEvqQpr
 https://fe8.feutstu.com/6MBA/#Key=
 https://floristeriatamira.com/wp-login.php?action=rp&key=rzU1ko6Ol7mOubturUSB&login=www.gndrrx.blogspot.am%20-%20BTC%2072%20526%20USD%20wo%20vey
 https://fore-mining.top/payouts/
@@ -129,6 +130,7 @@ https://google.eu/url?hl=en&q=https://google.ca/url?q=MYH9j7E2lB&rct=1110&sa=t&e
 https://grupodh.info/wp-login.php?action=rp&key=o0IWGzVUX8zEAv9YaDoM&login=www.gnxdvz.blogspot.sn%20-%20BTC%2084%20668%20EURO%20ajj
 https://hotelfinancespecialist.com/global/{Key1}/{Key2}
 https://hresignsection.wufoo.com/forms/mrx3gok1pk82am
+https://i.gyazo.com/[redacted]
 https://icsgeorgia.org/wp-login.php?action=rp&key=ZPXamWvOnNHm5csqjgxw&login=www.ndgsqx.blogspot.nl%20-%20EARN%20BTC%20axkbqh
 https://ieab.totypern.ru/{Key1}?{Key2}
 https://iie.evlink10.net/servlet/link/42579/129224/169727544/726201
@@ -145,6 +147,7 @@ https://ledger-clearsigning.network
 https://ledger-clearsignings.com
 https://ledger.wp3.mobinteg.com
 https://leposky.com/img/wp-{random}
+https://library.hira.or.kr/outlink?moduleId=myrecom&linkType=ibBooksByLoan&targetUrl=https%3A//[REDACTED]-reopens-npE7a.itw-epw.com/rdft6gyuhij-snipped-uhi/%3F%23-snipped-7xSH/[REDACTED]%40[REDACTED]
 https://limalamalaultimadefensa.com.mx/wp-admin/index.html
 https://limalamalaultimadefensa.com.mx/wp-admin/index.html#91
 https://listing-bidsea.com
@@ -240,6 +243,7 @@ https://www.meta-uptodates.com/link-wallet
 https://www.migration-meta.com/link-wallet
 https://www.signnow.com/
 https://www.streetking.cl/index.php&ved=2ahUKEwixlJep35mJAxXPKVkFHa7FAsgQFnoECBYQAQ
+https://www.te.legra.ph/DMK-10-25?[redacted]
 https://www.usd-ro.com/#/
 https://xljbeqwvir.uticipaish.tech/?email={REDACTED}
 https://yamputazaveda.ountchar.com/13081675620161585112123653844723622MXAH6VZLAYUOPNKR8D9KITBTSWMJNNE8NLH?JBAUBRWRJDRYNQEASBZSBIOCLBLSQBD6536313411898287393568564398760330SBM2LWKKWL2UDLWOWL9H5D9WU3V72U
