@@ -13,9 +13,9 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://phishradar.org/">
   <link rel="icon" href="phishradar-logo.webp" type="image/webp">
-  <link rel="stylesheet" href="phishradar.css?v=2.1.2">
+  <link rel="stylesheet" href="phishradar.css?v=2.2">
   <script src="phishradar.js" defer></script>
-  <script src="phishradar-stats.js?v=2.1.2" defer></script>
+  <script src="phishradar-stats.js?v=2.2" defer></script>
   <title>PhishRadar — Public phishing intelligence</title>
 </head>
 <body data-page="home">
@@ -72,6 +72,18 @@
       <p class="stats-note">Historical observations and distinct feed values are different measures. Observed domains may include legitimate shared providers.</p>
     </section>
 
+    <section class="section recent-intel" id="recent-intel" aria-labelledby="recent-title" hidden>
+      <div class="section-head">
+        <h2 id="recent-title">Recently reported indicators</h2>
+        <p>Latest recorded dates · Public intelligence</p>
+      </div>
+      <ul class="recent-list" id="recent-list" aria-label="Latest distinct reported indicators"></ul>
+      <div class="recent-bottom">
+        <p class="stats-note">Historical reports, not a live threat verdict. Indicators are displayed as non-clickable text.</p>
+        <a class="secondary recent-browse" href="search.html">Browse full database</a>
+      </div>
+    </section>
+
     <section id="intelligence" class="section" aria-labelledby="intel-title" tabindex="-1">
       <div class="section-head">
         <h2 id="intel-title">Intelligence resources</h2>
@@ -108,7 +120,7 @@
         <a href="#report">Contact &amp; submissions</a>
         <a href="https://x.com/PhishRadar" target="_blank" rel="noopener noreferrer">X / Twitter</a>
         <a href="https://github.com/phishradar/phishradar.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <span>v2.1.3</span>
+        <span>v2.2</span>
       </div>
     </div>
   </footer>

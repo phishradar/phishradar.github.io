@@ -1,5 +1,5 @@
 'use strict';
-// v2.1.2: optional public statistics, independent of search.
+// v2.2: optional public statistics and recent indicators, independent of search.
 (() => {
   const section = document.getElementById('intel-stats');
   const grid = document.getElementById('stats-grid');
@@ -40,6 +40,31 @@
     grid.hidden = false;
     section.hidden = false;
   }
+  function renderRecent(items) {
+    const panel = document.getElementById('recent-intel');
+    const list = document.getElementById('recent-list');
+    if (!panel || !list) return;
+    panel.hidden = true;
+    list.replaceChildren();
+    if (!Array.isArray(items) || !items.length || items.length > 6) return;
+    const labels = {email:'Email sender', url:'Phishing URL', phone:'Phone number'};
+    if (!items.every(item => item && Object.prototype.hasOwnProperty.call(labels, item.type) &&
+        typeof item.display === 'string' && item.display.length > 0 && item.display.length <= 480 &&
+        typeof item.date_added === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date_added) &&
+        Number.isFinite(Date.parse(item.date_added)))) return;
+    const fragment = document.createDocumentFragment();
+    for (const item of items) {
+      const row = document.createElement('li'); row.className = 'recent-item';
+      const meta = document.createElement('div'); meta.className = 'recent-meta';
+      const type = document.createElement('span'); type.className = 'category'; type.textContent = labels[item.type];
+      const date = document.createElement('time'); date.className = 'date'; date.dateTime = item.date_added; date.textContent = 'Added ' + item.date_added;
+      const indicator = document.createElement('span'); indicator.className = 'recent-value'; indicator.dir = 'auto';
+      // Text only; no href, innerHTML, or linkification of public indicators.
+      indicator.textContent = item.display;
+      meta.append(type, date); row.append(meta, indicator); fragment.append(row);
+    }
+    list.append(fragment); panel.hidden = false;
+  }
   async function load() {
     try {
       let s;
@@ -49,6 +74,8 @@
         s = await snapshot('no-store');
       }
       render(s);
+      try { renderRecent(s.recent); }
+      catch (error) { console.warn('[PhishRadar] Recent indicators unavailable:', error); }
     } catch (error) {
       section.hidden = true;
       console.error('[PhishRadar] Statistics unavailable:', error);

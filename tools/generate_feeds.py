@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PhishRadar Feed Generator v1.2. Python 3.9+, standard library only."""
+"""PhishRadar Feed Generator v1.3. Python 3.9+, standard library only."""
 import argparse
 import csv
 import io
@@ -14,7 +14,7 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
-VERSION = '1.2'
+VERSION = '1.3'
 MASTERS = {'emailsenders.txt':'sender_email','phishingurls.txt':'sender_url','phonenumbers.txt':'phone_number'}
 OUTPUTS = ('emaildomains.txt','emaildomainsfeed.txt','emailsendersfeed.txt','phishingdomainsfeed.txt','phishingurlsfeed.txt','phonenumbersfeed.txt')
 STATS = 'phishradar-stats.json'
@@ -140,28 +140,66 @@ def sorted_unique(items):
     return sorted(set(items))
 
 
+RECENT_LIMIT = 6
+
+
+def recent_observation(recent, kind, value, date):
+    # Use only successfully extracted public feed values with known dates.
+    # Group identical values within each type; retain the latest recorded date.
+    if not value or not date:
+        return
+    day = datetime.strptime(date, '%Y-%m-%d').date().isoformat()
+    key = (kind, value)
+    if day > recent.get(key, ''):
+        recent[key] = day
+
+
+def recent_items(recent):
+    # Stable tie-breaking by type then exact value; no invented intra-day order.
+    ordered = sorted(recent.items(), key=lambda item: (item[0][0], item[0][1]))
+    ordered.sort(key=lambda item: item[1], reverse=True)
+    result = []
+    for (kind, value), day in ordered[:RECENT_LIMIT]:
+        # Defang public addresses and URLs for display only. Never emit clickable links.
+        display = value.replace('[.]', '.').replace('.', '[.]').replace('@', '[@]')
+        if kind == 'url':
+            display = re.sub(r'^https?://', lambda m: 'hxxps[:]//' if m[0].lower().startswith('https') else 'hxxp[:]//', display, flags=re.I)
+            display = re.sub(r'^https?\[:\]//', lambda m: 'hxxps[:]//' if m[0].lower().startswith('https') else 'hxxp[:]//', display, flags=re.I)
+        # Keep long URL values bounded on the homepage. Full source remains in search.
+        if len(display) > 240:
+            display = display[:239] + '…'
+        result.append({'type': kind, 'date_added': day, 'display': display})
+    return result
+
+
 def build(root):
     raw={name:(root/name).read_bytes() for name in MASTERS}
-    warnings=[]; counts={}; data={f:set() for f in OUTPUTS}
+    warnings=[]; counts={}; data={f:set() for f in OUTPUTS}; recent={}
     for filename,expected in MASTERS.items():
         count=0
         for number,value,date,reason in records(raw[filename],expected,filename,warnings):
             count+=1
             if filename=='emailsenders.txt':
                 address,d,note=mailbox(value)
-                if address: data['emailsendersfeed.txt'].add(address)
+                if address:
+                    data['emailsendersfeed.txt'].add(address)
+                    recent_observation(recent, 'email', address, date)
                 if d:
                     data['emaildomainsfeed.txt'].add(d)
                     data['emaildomains.txt'].add((d,date,reason))
                 if note: warnings.append(f'{filename} record {number}: {note}')
             elif filename=='phishingurls.txt':
                 url,d=url_value(value)
-                if url: data['phishingurlsfeed.txt'].add(url)
+                if url:
+                    data['phishingurlsfeed.txt'].add(url)
+                    recent_observation(recent, 'url', url, date)
                 else: warnings.append(f'{filename} record {number}: unsupported URL; omitted from derivative feeds')
                 if d: data['phishingdomainsfeed.txt'].add(d)
             else:
                 number_value=phone(value)
-                if number_value: data['phonenumbersfeed.txt'].add(number_value)
+                if number_value:
+                    data['phonenumbersfeed.txt'].add(number_value)
+                    recent_observation(recent, 'phone', number_value, date)
                 else: warnings.append(f'{filename} record {number}: unsupported phone formatting; omitted from feed')
         if count==0: raise ValueError(f'{filename}: no records; refusing unexpected empty source')
         counts[filename]=count
@@ -186,6 +224,7 @@ def build(root):
         fingerprint.update(f.encode('ascii')+b'\0'+hashlib.sha256(b).digest())
     stats={
         'schema_version': 1,
+        'recent': recent_items(recent),
         'generated_at': stamp,
         'source_sha256': fingerprint.hexdigest(),
         'observations': {'total':sum(counts.values()),

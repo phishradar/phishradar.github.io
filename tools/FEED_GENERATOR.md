@@ -1,4 +1,4 @@
-# PhishRadar Feed Generator v1.2
+# PhishRadar Feed Generator v1.3
 
 Requires Python 3.9+; standard library only. Run from repository root. No network, API, database, GitHub Actions or automatic Git publishing.
 
@@ -28,4 +28,9 @@ Install the three tools files in a separate commit. For daily use run `./tools/u
 
 The homepage fetches this same-origin static JSON once per page load, revalidating its browser cache. Counts are not a real-time stream: they reflect the most recently generated and published snapshot. Missing/invalid JSON hides the counts without breaking search. The dashboard distinguishes historical observations from distinct extracted values, not verified malicious entities.
 
-Initial installation: run `python3 tools/generate_feeds.py --generate` and `--check` before staging. The existing `.gitignore` excludes `*.json`; explicitly track only this public file with `git add -f -- phishradar-stats.json`. Do not relax the general ignore rule. Thereafter the updater stages it normally alongside the nine TXT paths. Review all staged changes and manually commit/push. The updater refuses to run before the initial JSON is tracked or with any existing staged changes. No hook or service is required.
+Initial installation: run `python3 tools/generate_feeds.py --generate` and `--check` before staging. The v2.1.3 `.gitignore` permits the exact path `/phishradar-stats.json` (and `/tools/update_feeds.sh`); track the public JSON normally using `git add -- phishradar-stats.json`. Do not relax the general ignore rule. Thereafter the updater stages it normally alongside the nine TXT paths. Review all staged changes and manually commit/push. The updater refuses to run before the initial JSON is tracked or with any existing staged changes. No hook or service is required.
+
+
+## P2: recently reported indicators (website v2.2)
+
+The existing statistics JSON now includes an additive `recent` array (schema version 1 remains compatible with the P1 reader). It contains up to six distinct, valid extracted feed values with a known date, across email, URL and phone types. Group by exact extracted value and type, retain the newest `date_added`, order descending by date then ascending type and value for ties. There is no inferred intra-day ordering or recency threshold. Exclude invalid/undated indicators from this display, not from the underlying master files. No raw reasons or new private evidence are published. Values are defanged for display; URLs longer than the display limit are truncated with an ellipsis. They are rendered as text, never as hyperlinks. The full public database remains accessible via search. The optional panel stays hidden for absent/invalid recent data; existing statistics still render if valid. Both panels use the same fetch and existing retry policy. The source fingerprint and no-op comparison remain unchanged; `--check` includes recent values. No new data paths or ignore rules are required. Initial upgrade generates one updated JSON; the six TXT feeds should remain unchanged if the current masters and feeds are synchronized. Daily workflow is unchanged. No automatic commit/push or hook.

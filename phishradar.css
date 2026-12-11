@@ -185,3 +185,14 @@ html:not(.pr-attention-ready) #report:target > .secondary,
   #report,#intelligence,#report h2,#intelligence h2,#report > .secondary{transition:none}
   :is(#report,#intelligence).section-attention{animation:none}
 }
+
+/* P2: compact, responsive recent public intelligence list. */
+.recent-intel{margin-bottom:30px}
+.recent-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.recent-item{min-width:0;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(16,29,64,.65),rgba(9,15,34,.9));padding:14px 16px}
+.recent-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.recent-value{display:block;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:var(--ink);overflow-wrap:anywhere;unicode-bidi:isolate;white-space:pre-wrap}
+.recent-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:13px}
+.recent-bottom .stats-note{max-width:570px;margin:0}
+.recent-browse{font-size:13px;white-space:nowrap;padding:8px 15px;flex-shrink:0}
+@media(max-width:650px){.recent-list{grid-template-columns:1fr;gap:9px}.recent-item{padding:12px}.recent-bottom{align-items:flex-start;flex-direction:column;gap:10px}}

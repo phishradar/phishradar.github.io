@@ -1,5 +1,5 @@
 #!/bin/sh
-# PhishRadar daily feed updater v1.2 (macOS / Linux)
+# PhishRadar daily feed updater v1.3 (macOS / Linux)
 # Regenerate, validate and stage intelligence only. Never commit or push.
 set -eu
 
@@ -12,7 +12,7 @@ command -v git >/dev/null 2>&1 || fail 'Git is required.'
 command -v python3 >/dev/null 2>&1 || fail 'Python 3 is required.'
 repo=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not inside a Git repository.'
 [ "$(cd "$repo" && pwd -P)" = "$root" ] || fail 'Install this script in the repository tools/ directory.'
-[ -f tools/generate_feeds.py ] || fail 'Missing tools/generate_feeds.py (Feed Generator v1.2).'
+[ -f tools/generate_feeds.py ] || fail 'Missing tools/generate_feeds.py (Feed Generator v1.3).'
 
 set -- emailsenders.txt phishingurls.txt phonenumbers.txt \
   emaildomains.txt emaildomainsfeed.txt emailsendersfeed.txt \
@@ -28,10 +28,10 @@ if ! git diff --cached --quiet --; then
 fi
 [ -z "$(git ls-files -u)" ] || fail 'Resolve Git conflicts first.'
 
-printf '\n=== PHISHRADAR DAILY FEED UPDATE v1.2 ===\n'
-printf '\n[1/4] Generate changed feeds and statistics\n'
+printf '\n=== PHISHRADAR DAILY FEED UPDATE v1.3 ===\n'
+printf '\n[1/4] Generate changed feeds, statistics and recent indicators\n'
 python3 tools/generate_feeds.py --root "$root" --generate
-printf '\n[2/4] Validate generated feeds and statistics\n'
+printf '\n[2/4] Validate generated feeds, statistics and recent indicators\n'
 python3 tools/generate_feeds.py --root "$root" --check
 
 printf '\n[3/4] Check and stage ten intelligence files\n'
