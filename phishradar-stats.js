@@ -1,16 +1,20 @@
 'use strict';
-// P1: public aggregate snapshot, independent of the existing search engine.
+// v2.1.2: optional public statistics, independent of search.
 (() => {
+  const section = document.getElementById('intel-stats');
   const grid = document.getElementById('stats-grid');
   const status = document.getElementById('stats-status');
-  if (!grid || !status) return;
+  if (!section || !grid || !status) return;
   const keys = ['email_senders','sender_domains','url_values','url_hostnames','phone_numbers'];
   const count = n => Number.isSafeInteger(n) && n >= 0;
-  async function load() {
+  async function snapshot(cache) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch('phishradar-stats.json', {cache:'no-cache', credentials:'same-origin'});
-      if (!response.ok) throw new Error('Snapshot unavailable');
+      const response = await fetch('phishradar-stats.json', {cache, credentials:'same-origin', signal:controller.signal});
+      if (!response.ok) throw new Error('Statistics HTTP ' + response.status);
       const s = await response.json();
+      if (!s || typeof s !== 'object') throw new Error('Invalid statistics snapshot');
       const o = s.observations, u = s.unique;
       if (s.schema_version !== 1 || !o || !u ||
           !['total','email','url','phone'].every(k => count(o[k])) ||
@@ -18,41 +22,83 @@
           !keys.every(k => count(u[k])) ||
           typeof s.generated_at !== 'string' ||
           !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/.test(s.generated_at) ||
-          !Number.isFinite(Date.parse(s.generated_at))) throw new Error('Invalid snapshot');
-      const format = new Intl.NumberFormat('en-SG');
-      document.getElementById('stat-total').textContent = format.format(o.total);
-      for (const k of keys) document.getElementById('stat-'+k).textContent = format.format(u[k]);
-      const date = new Intl.DateTimeFormat('en-SG', {timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(s.generated_at));
-      status.textContent = 'Snapshot generated: ' + date + ' SGT (UTC+8)';
-      grid.hidden = false;
-    } catch (_) {
-      grid.hidden = true;
-      status.textContent = 'Statistics temporarily unavailable. Search and public feeds remain available.';
+          !Number.isFinite(Date.parse(s.generated_at))) throw new Error('Invalid statistics snapshot');
+      return s;
+    } finally { clearTimeout(timeout); }
+  }
+  function render(s) {
+    let format = n => String(n);
+    try { const formatter = new Intl.NumberFormat('en-SG'); format = n => formatter.format(n); } catch (_) {}
+    document.getElementById('stat-total').textContent = format(s.observations.total);
+    for (const k of keys) document.getElementById('stat-'+k).textContent = format(s.unique[k]);
+    // The validated snapshot timestamp already uses +08:00; no local timezone inference.
+    let date = s.generated_at.slice(0,16).replace('T',' ');
+    try {
+      date = new Intl.DateTimeFormat('en-SG', {timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(s.generated_at));
+    } catch (_) {}
+    status.textContent = 'Snapshot generated: ' + date + ' SGT (UTC+8)';
+    grid.hidden = false;
+    section.hidden = false;
+  }
+  async function load() {
+    try {
+      let s;
+      try { s = await snapshot('no-cache'); }
+      catch (error) {
+        console.warn('[PhishRadar] Statistics fetch/validation failed; retrying once:', error);
+        s = await snapshot('no-store');
+      }
+      render(s);
+    } catch (error) {
+      section.hidden = true;
+      console.error('[PhishRadar] Statistics unavailable:', error);
     }
   }
   load();
 })();
 
-// Homepage report navigation. Separate from statistics loading and search.
+// Native links keep their scrolling/history behaviour. Only explicit navigation
+// starts the temporary glow; an ordinary refresh of a fragment does not.
 (() => {
-  const report = document.getElementById('report');
-  if (!report) return;
-  const attention = () => {
-    report.classList.remove('report-attention');
-    void report.offsetWidth; // Restart the finite pulse on repeated clicks.
-    report.classList.add('report-attention');
-  };
-  const syncTarget = () => {
-    if (location.hash === '#report') attention();
-    else report.classList.remove('report-attention');
-  };
-  document.querySelectorAll('a[href="#report"],a[href="index.html#report"]').forEach(link => {
+  const sections = ['report','intelligence'].map(id => document.getElementById(id)).filter(Boolean);
+  if (!sections.length) return;
+  let active = null, timer = null;
+  function clearAttention() {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    sections.forEach(section => section.classList.remove('section-attention'));
+    active = null;
+  }
+  function highlight(section) {
+    clearAttention();
+    void section.offsetWidth; // Restart CSS animation on repeated clicks.
+    active = section;
+    section.classList.add('section-attention');
+    timer = setTimeout(clearAttention, 5000);
+  }
+  document.querySelectorAll('a[href="#report"],a[href="#intelligence"]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      // Keep native anchor navigation, browser history, and keyboard behavior.
-      attention();
+      const section = sections.find(s => link.hash === '#' + s.id);
+      if (section) highlight(section);
     });
   });
-  window.addEventListener('hashchange', syncTarget);
-  syncTarget();
+  window.addEventListener('hashchange', () => {
+    if (active && location.hash !== '#' + active.id) clearAttention();
+  });
+  window.addEventListener('pagehide', clearAttention);
+  window.addEventListener('pageshow', event => { if (event.persisted) clearAttention(); });
+  // CSS :target remains available only if this enhancement cannot initialize.
+  document.documentElement.classList.add('pr-attention-ready');
+  // Search-page navigation carries a one-shot marker; consume it before refresh.
+  const url = new URL(location.href);
+  const requested = url.searchParams.get('attention');
+  const target = sections.find(s => requested === s.id && url.hash === '#' + s.id);
+  if (requested !== null) {
+    url.searchParams.delete('attention');
+    try { history.replaceState(history.state, '', url.href); } catch (error) {
+      console.warn('[PhishRadar] Could not remove navigation marker:', error);
+    }
+    if (target) highlight(target);
+  }
 })();

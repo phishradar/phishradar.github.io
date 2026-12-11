@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://phishradar.org/search.html">
   <link rel="icon" href="phishradar-logo.webp" type="image/webp">
-  <link rel="stylesheet" href="phishradar.css">
+  <link rel="stylesheet" href="phishradar.css?v=2.1.2">
   <script src="phishradar.js" defer></script>
   <title>Search PhishRadar</title>
 </head>
@@ -22,9 +22,9 @@
   <header class="header">
     <a class="brand" href="index.html"><img src="phishradar-logo.webp" alt="PhishRadar logo" width="36" height="36">PhishRadar</a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="index.html#intelligence">Intelligence</a>
-      <a href="index.html#report">Report</a>
-      <a class="nav-x" href="https://x.com/PhishRadar" rel="noopener noreferrer">X / Twitter</a>
+      <a href="index.html?attention=intelligence#intelligence">Intelligence</a>
+      <a href="index.html?attention=report#report">Report</a>
+      <a class="nav-x" href="https://x.com/PhishRadar" target="_blank" rel="noopener noreferrer">X / Twitter</a>
     </nav>
   </header>
 
@@ -52,7 +52,7 @@
     </div>
 
     <p class="results-summary" id="summary" role="status" aria-live="polite">Loading public intelligence records…</p>
-    <noscript><p class="notice">JavaScript is required for interactive search. Use the <a href="index.html#intelligence">plain-text lists and feeds</a> instead.</p></noscript>
+    <noscript><p class="notice">JavaScript is required for interactive search. Use the <a href="index.html?attention=intelligence#intelligence">plain-text lists and feeds</a> instead.</p></noscript>
     <div id="results" class="results" aria-label="Search results"></div>
     <nav id="pagination" class="pagination" aria-label="Search result pages" hidden>
       <button type="button" class="secondary" id="prev">Previous</button>
@@ -65,10 +65,10 @@
     <div class="footer-inner">
       <span>© 2026 PhishRadar · Public phishing intelligence</span>
       <div class="footer-links">
-        <a href="index.html#report">Contact &amp; submissions</a>
-        <a href="https://x.com/PhishRadar" rel="noopener noreferrer">X / Twitter</a>
-        <a href="https://github.com/phishradar/phishradar.github.io" rel="noopener noreferrer">GitHub</a>
-        <span>v2.0</span>
+        <a href="index.html?attention=report#report">Contact &amp; submissions</a>
+        <a href="https://x.com/PhishRadar" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+        <a href="https://github.com/phishradar/phishradar.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span>v2.1.3</span>
       </div>
     </div>
   </footer>

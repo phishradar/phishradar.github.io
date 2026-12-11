@@ -4,3 +4,6 @@
 *.in
 *.out
 
+# Approved PhishRadar files
+!/phishradar-stats.json
+!/tools/update_feeds.sh
