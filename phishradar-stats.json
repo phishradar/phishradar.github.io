@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-11T23:41:05+08:00",
+  "observations": {
+    "email": 2141,
+    "phone": 11,
+    "total": 2404,
+    "url": 252
+  },
+  "schema_version": 1,
+  "source_sha256": "9d37bfeeae3f7482e698901ed53d51306125ab6c5b5323af5b1e63ed6dc91a25",
+  "unique": {
+    "email_senders": 1988,
+    "phone_numbers": 11,
+    "sender_domains": 1649,
+    "url_hostnames": 227,
+    "url_values": 247
+  }
+}
