@@ -1,5 +1,5 @@
 #!/bin/sh
-# PhishRadar daily feed updater v1.0 (macOS / Linux)
+# PhishRadar daily feed updater v1.1 (macOS / Linux)
 # Regenerate, validate and stage intelligence only. Never commit or push.
 set -eu
 
@@ -12,7 +12,7 @@ command -v git >/dev/null 2>&1 || fail 'Git is required.'
 command -v python3 >/dev/null 2>&1 || fail 'Python 3 is required.'
 repo=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not inside a Git repository.'
 [ "$(cd "$repo" && pwd -P)" = "$root" ] || fail 'Install this script in the repository tools/ directory.'
-[ -f tools/generate_feeds.py ] || fail 'Missing tools/generate_feeds.py (Feed Generator v1.0).'
+[ -f tools/generate_feeds.py ] || fail 'Missing tools/generate_feeds.py (Feed Generator v1.1).'
 
 set -- emailsenders.txt phishingurls.txt phonenumbers.txt \
   emaildomains.txt emaildomainsfeed.txt emailsendersfeed.txt \
@@ -24,8 +24,8 @@ if ! git diff --cached --quiet --; then
 fi
 [ -z "$(git ls-files -u)" ] || fail 'Resolve Git conflicts first.'
 
-printf '\n=== PHISHRADAR DAILY FEED UPDATE ===\n'
-printf '\n[1/4] Generate six derivative feeds\n'
+printf '\n=== PHISHRADAR DAILY FEED UPDATE v1.1 ===\n'
+printf '\n[1/4] Generate changed derivative feeds\n'
 python3 tools/generate_feeds.py --root "$root" --generate
 printf '\n[2/4] Validate generated feeds\n'
 python3 tools/generate_feeds.py --root "$root" --check
@@ -44,7 +44,7 @@ printf '\n[4/4] Review staged changes\n'
 git --no-pager diff --cached --name-status -- "$@"
 git --no-pager diff --cached --stat -- "$@"
 if git diff --cached --quiet -- "$@"; then
-  printf '\nNo intelligence changes to commit.\n'
+  printf '\nFeedUpdate=PASS; no intelligence changes to commit.\n'
 else
   printf '\nFeedUpdate=PASS\nReview extraction warnings above and staged content before committing.\n'
   printf '%s\n' '  git diff --cached' '  git commit -m "Update PhishRadar intelligence and feeds"' '  git push origin main'

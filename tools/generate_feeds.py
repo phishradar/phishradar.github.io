@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PhishRadar Feed Generator v1.0. Python 3.9+, standard library only."""
+"""PhishRadar Feed Generator v1.1. Python 3.9+, standard library only."""
 import argparse
 import csv
 import io
@@ -12,7 +12,7 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
-VERSION = '1.0'
+VERSION = '1.1'
 MASTERS = {'emailsenders.txt':'sender_email','phishingurls.txt':'sender_url','phonenumbers.txt':'phone_number'}
 OUTPUTS = ('emaildomains.txt','emaildomainsfeed.txt','emailsendersfeed.txt','phishingdomainsfeed.txt','phishingurlsfeed.txt','phonenumbersfeed.txt')
 HEADERS = {
@@ -182,7 +182,7 @@ def main():
     parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parent.parent,help='repository root (default: parent of tools/)')
     mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--dry-run',action='store_true',help='validate and preview; write nothing')
-    mode.add_argument('--generate',action='store_true',help='rebuild all six derivatives')
+    mode.add_argument('--generate',action='store_true',help='rebuild only changed or missing derivatives')
     mode.add_argument('--check',action='store_true',help='verify derivative contents, ignoring generation timestamp')
     args=parser.parse_args(); root=args.root.resolve()
     def content(b):
@@ -205,30 +205,42 @@ def main():
         for w in warnings: print('WARNING:',w)
         if shared: print('REVIEW: known shared-provider domains retained as observations:', ', '.join(shared))
         print(f'Extraction warnings: {len(warnings)} (master files unchanged)')
+        # Compare complete output content except the first, valid SGT timestamp.
+        # Unchanged files are not rewritten, preserving their bytes and mtime.
+        originals={f:(root/f).read_bytes() if (root/f).exists() else None for f in OUTPUTS}
+        stale=[f for f,b in outputs.items() if originals[f] is None or content(originals[f])!=content(b)]
         if args.check:
-            stale=[f for f,b in outputs.items() if not (root/f).is_file() or content((root/f).read_bytes())!=content(b)]
             print('FeedCheck='+('FAIL: '+', '.join(stale) if stale else 'PASS'))
             return 1 if stale else 0
+        for f in OUTPUTS:
+            print(f'{f}: '+('UPDATE' if f in stale else 'UNCHANGED (timestamp retained)'))
         if args.dry_run:
-            print('DryRun=PASS; no files modified'); return 0
-        # Stage all six files before any replacement. Reject changes in the source during preparation.
-        with tempfile.TemporaryDirectory(prefix='.feedgen-',dir=root) as tmp:
-            stage=Path(tmp)
-            originals={f:(root/f).read_bytes() if (root/f).exists() else None for f in OUTPUTS}
-            for f,b in outputs.items():
-                (stage/f).write_bytes(b); (stage/f).chmod(0o644)
-                if originals[f] is not None: (stage/(f+'.original')).write_bytes(originals[f])
-            if any((root/f).read_bytes()!=b for f,b in raw.items()): raise ValueError('Master changed during generation; retry after editing completes')
-            changed=[]
-            try:
-                for f in OUTPUTS:
-                    os.replace(stage/f,root/f); changed.append(f)
-            except OSError:
-                for f in reversed(changed):
-                    if originals[f] is None: (root/f).unlink()
-                    else: os.replace(stage/(f+'.original'),root/f)
-                raise
-        print('Generation=PASS; six feeds rebuilt; no Git commit or push performed')
+            print(f'DryRun=PASS; {len(stale)} feed(s) would change; no files modified'); return 0
+        def ensure_stable():
+            if any((root/f).read_bytes()!=b for f,b in raw.items()):
+                raise ValueError('Master changed during generation; retry after editing completes')
+            if any((root/f).is_symlink() or ((root/f).read_bytes() if (root/f).exists() else None)!=originals[f] for f in OUTPUTS):
+                raise ValueError('Feed changed during generation; retry after editing completes')
+        if stale:
+            # Prepare changed files and backups before replacing any of them.
+            with tempfile.TemporaryDirectory(prefix='.feedgen-',dir=root) as tmp:
+                stage=Path(tmp)
+                for f in stale:
+                    (stage/f).write_bytes(outputs[f]); (stage/f).chmod(0o644)
+                    if originals[f] is not None: (stage/(f+'.original')).write_bytes(originals[f])
+                ensure_stable()
+                changed=[]
+                try:
+                    for f in stale:
+                        os.replace(stage/f,root/f); changed.append(f)
+                except OSError:
+                    for f in reversed(changed):
+                        if originals[f] is None: (root/f).unlink()
+                        else: os.replace(stage/(f+'.original'),root/f)
+                    raise
+        else:
+            ensure_stable()
+        print(f'Generation=PASS; {len(stale)} updated, {len(OUTPUTS)-len(stale)} unchanged; no Git commit or push performed')
         return 0
     except (OSError,UnicodeError,csv.Error,ValueError) as exc:
         print('ERROR:',exc,file=sys.stderr); return 1
