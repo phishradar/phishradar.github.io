@@ -1,16 +1,17 @@
-## Last Update: 2024-11-15
+## Last Update: 2026-12-11T20:12:58+08:00
 ## Source: https://phishradar.org/phonenumbersfeed.txt
 ## This file contains vishing phone numbers' feed.
 ##
 ## PhishRadar is on X --> https://x.com/phishradar
 ##
++18582908072
++18648220260
 +4463556975
 +6583366028
-+6583757480
 +6583615963
++6583757480
 +6584574538
++6586712898
 +6587479144
 +6598648145
-+18648220260
-+6586712898
-+18582908072
+8884422079
