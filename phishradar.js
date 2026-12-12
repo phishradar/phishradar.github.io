@@ -139,23 +139,18 @@
     return {key:local + '@' + h, host:h};
   }
   function urlValue(value) {
-    const v = restore(value.trim());
+    const v = restore(value.trim()).replace(/^https?:\/\//i, '');
     if (!v || /[\s\x00-\x1f\x7f\\]/.test(v)) return null;
-    const m = /^(https?):\/\/([^/?#]+)(.*)$/i.exec(v);
-    if (!m) { const h = host(v); return h ? {key:h,host:h} : null; }
+    const m = /^([^/?#]+)(.*)$/.exec(v);
+    if (!m || /@|\[redacted\]/i.test(m[1])) return null;
     try {
-      const parsed = new URL(v);
+      const parsed = new URL('http://' + v); // local parsing only; never infer stored scheme
       if (!parsed.hostname) return null;
-      // Keep path, query, fragment, userinfo and explicit port verbatim.
-      // WHATWG URL canonicalizes other parts; never use its href as an equality key.
-      const authority = m[2], at = authority.lastIndexOf('@');
-      const userinfo = authority.slice(0, at + 1), hp = authority.slice(at + 1);
-      const hm = /^(\[[^\]]+\]|[^:]+)(:\d+)?$/.exec(hp);
+      const hm = /^(\[[^\]]+\]|[^:]+)(:\d+)?$/.exec(m[1]);
       if (!hm || /[%{}]/.test(hm[1])) return null;
       const h = host(hm[1]);
-      // For IP literals keep exact spelling (no inferred domain correlation).
-      const keyHost = h || hm[1].toLowerCase();
-      return {key:m[1].toLowerCase()+'://'+userinfo+keyHost+(hm[2]||'')+m[3],host:h};
+      if (!h && !/^\[[0-9a-f:.]+\]$/i.test(hm[1]) && !/^\d+\.\d+\.\d+\.\d+$/.test(hm[1])) return null;
+      return {key:(h || hm[1].toLowerCase())+(hm[2]||'')+m[2],host:h};
     } catch (_) { return null; }
   }
   function phone(value) {
@@ -178,7 +173,7 @@
   }
   function classify(value) {
     const v = restore(value.trim());
-    if (/^https?:\/\//i.test(v)) { const u = urlValue(v); return u ? {kind:'url', ...u} : {kind:'keyword'}; }
+    if (/^https?:\/\//i.test(v) || /[/?#]/.test(v) || /:\d+$/.test(v)) { const u = urlValue(v); if (u) return {kind:'url', ...u}; }
     // A full mailbox query must be a mailbox, not an arbitrary display-name string.
     if (/^[^\s<>(),;]+@[^\s<>(),;]+$/.test(v)) { const m = mailbox(v); if (m && m.key) return {kind:'email', ...m}; }
     const h = host(v); if (h) return {kind:'domain', key:h, host:h};
@@ -187,12 +182,13 @@
     return {kind:'keyword'};
   }
   const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
-  const labels = {100:'Exact reported value',90:'Normalized indicator match',80:'Observed hostname match',60:'Related subdomain',30:'Keyword in indicator',20:'Keyword in date or reason',0:''};
+  const labels = {100:'Exact reported value',90:'Normalized indicator match',85:'Published URL prefix match',80:'Observed hostname match',60:'Related subdomain',30:'Keyword in indicator',20:'Keyword in date or reason',0:''};
   function score(r, q, parsed, mode) {
     if (!q) return 0;
     if (mode !== 'keyword') {
       if (r.raw === q) return 100;
       if (r.kind === parsed.kind && r.key && r.key === parsed.key) return 90;
+      if (mode === 'smart' && r.kind === 'url' && parsed.kind === 'url' && r.key && parsed.key && /\[redacted\]/i.test(r.key) && r.host && r.host === parsed.host && parsed.key.startsWith(r.key.split(/\[redacted\]/i)[0])) return 85;
       if (parsed.host && r.host === parsed.host && (mode !== 'exact' || parsed.kind === 'domain')) return 80;
       if (mode !== 'exact' && parsed.host && r.host && r.host.endsWith('.'+parsed.host)) return 60;
       if (mode === 'exact' || parsed.kind !== 'keyword') return -1;

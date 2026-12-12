@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PhishRadar Feed Generator v1.3. Python 3.9+, standard library only."""
+"""PhishRadar Feed Generator v1.4. Python 3.9+, standard library only."""
 import argparse
 import csv
 import io
@@ -14,7 +14,7 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
-VERSION = '1.3'
+VERSION = '1.4'
 MASTERS = {'emailsenders.txt':'sender_email','phishingurls.txt':'sender_url','phonenumbers.txt':'phone_number'}
 OUTPUTS = ('emaildomains.txt','emaildomainsfeed.txt','emailsendersfeed.txt','phishingdomainsfeed.txt','phishingurlsfeed.txt','phonenumbersfeed.txt')
 STATS = 'phishradar-stats.json'
@@ -108,26 +108,36 @@ def mailbox(value):
     return local+'@'+d,d,('explicit mailbox selected over display name' if scope!=value and value.count('@')>1 else None)
 
 
-def url_value(value):
-    # Preserve raw URL spelling and defanging in the URL feed. Normalize a shadow for hostname parsing only.
-    if not value or any(c.isspace() or ord(c)<32 or ord(c)==127 for c in value) or '\\' in value:
+URL_SCHEME = re.compile(r'^(?:https?|hxxps?)(?::|\[:\])//', re.I)
+REDACTION = re.compile(r'\[redacted\]', re.I)
+
+
+def strip_url_scheme(value):
+    return URL_SCHEME.sub('', value, count=1)
+
+
+def url_observation(value):
+    # Parse locally; never resolve or visit. Retain complete published evidence.
+    v=strip_url_scheme(value).replace('[.]','.').replace('[@]','@')
+    if not v or any(c.isspace() or ord(c)<32 or ord(c)==127 for c in v) or '\\' in v or v.startswith('/'):
         return None,None
-    shadow=value.replace('[.]','.')
-    shadow=re.sub(r'^hxxps?\[:\]//',lambda m:'https://' if m[0].lower().startswith('hxxps') else 'http://',shadow,flags=re.I)
-    shadow=re.sub(r'^https?\[:\]//',lambda m:m[0].split('[')[0]+'://',shadow,flags=re.I)
+    authority=re.split(r'[/?#]',v,maxsplit=1)[0]
+    if REDACTION.search(authority) or '@' in authority: return None,None
     try:
-        if re.match(r'^https?://',shadow,re.I): parsed=urlsplit(shadow)
-        elif re.fullmatch(r'[A-Za-z0-9.-]+',shadow): parsed=urlsplit('//'+shadow)
-        else: return None,None
-        host=parsed.hostname
+        parsed=urlsplit('//'+v); host=parsed.hostname; _=parsed.port
         if not host: return None,None
-        _=parsed.port
         d=domain(host)
         if not d:
             try: ipaddress.ip_address(host)
             except ValueError: return None,None
-        return value,d
+        return v,d
     except ValueError: return None,None
+
+
+def url_value(value):
+    v,d=url_observation(value)
+    if not v: return None,None
+    return REDACTION.split(v,maxsplit=1)[0],d
 
 
 def phone(value):
@@ -192,7 +202,7 @@ def build(root):
                 url,d=url_value(value)
                 if url:
                     data['phishingurlsfeed.txt'].add(url)
-                    recent_observation(recent, 'url', url, date)
+                    recent_observation(recent, 'url', url_observation(value)[0], date)
                 else: warnings.append(f'{filename} record {number}: unsupported URL; omitted from derivative feeds')
                 if d: data['phishingdomainsfeed.txt'].add(d)
             else:
@@ -211,6 +221,12 @@ def build(root):
         header=[f'## Last Update: {stamp}',*HEADERS[f]]
         if f in ('emaildomains.txt','emaildomainsfeed.txt','phishingdomainsfeed.txt'):
             header+=['## Derived from reported observations; domain presence alone does not establish malicious ownership.','## Shared providers may appear. Review before using for domain-wide blocking.','##']
+        if f=='phishingurlsfeed.txt':
+            header+=['## URL indicators omit HTTP/HTTPS schemes and may be partial prefixes.',
+                     '## Treat entries as subset (substring) search indicators, NOT exact-match URLs.',
+                     '## Normalize candidate URL schemes before comparison; preserve path/query case.',
+                     '## Redacted indicators end before the first [Redacted] marker.',
+                     '## Review context and hostname boundaries before automated blocking; a match is not a verdict.','##']
         if f=='emaildomains.txt':
             buf=io.StringIO(newline=''); writer=csv.writer(buf,lineterminator='\n'); writer.writerow(['sender_domain','date_added','reason']); writer.writerows(sorted_unique(data[f])); body=buf.getvalue()
         else: body=''.join(v+'\n' for v in sorted_unique(data[f]))
