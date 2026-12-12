@@ -7,3 +7,7 @@
 # Approved PhishRadar files
 !/phishradar-stats.json
 !/tools/update_feeds.sh
+
+# Python runtime cache
+__pycache__/
+*.pyc
