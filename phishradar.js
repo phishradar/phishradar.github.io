@@ -181,13 +181,35 @@
     const n = phone(v); if (n && !day(v) && n.replace(/^\+/,'').length >= 7) return {kind:'phone',key:n,host:null};
     return {kind:'keyword'};
   }
+  // Public mailbox providers: a shared domain is not useful mailbox correlation.
+  // Match normalized hostnames exactly; never suppress unrelated lookalike domains.
+  const publicMailHosts = new Set([
+    'gmail.com', 'googlemail.com',
+    'outlook.com', 'hotmail.com', 'live.com', 'msn.com',
+    'hotmail.co.uk', 'hotmail.fr', 'hotmail.de', 'hotmail.it', 'hotmail.es',
+    'live.co.uk', 'live.fr', 'live.de', 'live.it', 'live.nl', 'live.ca',
+    'yahoo.com', 'ymail.com', 'rocketmail.com', 'yahoo.co.uk', 'yahoo.co.jp',
+    'yahoo.com.sg', 'yahoo.com.au', 'yahoo.ca', 'yahoo.fr', 'yahoo.de',
+    'yahoo.it', 'yahoo.es', 'yahoo.co.in', 'yahoo.com.br', 'yahoo.com.tw',
+    'yahoo.com.hk', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'aim.com',
+    'proton.me', 'protonmail.com', 'protonmail.ch', 'pm.me',
+    'gmx.com', 'gmx.net', 'gmx.de', 'gmx.at', 'gmx.ch', 'mail.com',
+    'fastmail.com', 'fastmail.fm', 'tuta.com', 'tutanota.com', 'tutamail.com',
+    'yandex.com', 'yandex.ru', 'ya.ru', 'mail.ru', 'inbox.ru', 'bk.ru', 'list.ru',
+    'qq.com', 'foxmail.com', '163.com', '126.com', 'yeah.net',
+    'naver.com', 'daum.net', 'hanmail.net', 'rediffmail.com', 'zoho.com', 'zohomail.com'
+  ]);
+  const publicMailboxQuery = parsed => parsed.kind === 'email' && publicMailHosts.has(parsed.host);
   const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
   const labels = {100:'Exact reported value',90:'Normalized indicator match',85:'Published URL prefix match',80:'Observed hostname match',60:'Related subdomain',30:'Keyword in indicator',20:'Keyword in date or reason',0:''};
   function score(r, q, parsed, mode) {
     if (!q) return 0;
     if (mode !== 'keyword') {
+      if (mode === 'smart' && publicMailboxQuery(parsed) && r.kind !== 'email') return -1;
       if (r.raw === q) return 100;
       if (r.kind === parsed.kind && r.key && r.key === parsed.key) return 90;
+      // Preserve true matches, but never expand a public mailbox query to other records.
+      if (mode === 'smart' && publicMailboxQuery(parsed)) return -1;
       if (mode === 'smart' && r.kind === 'url' && parsed.kind === 'url' && r.key && parsed.key && /\[redacted\]/i.test(r.key) && r.host && r.host === parsed.host && parsed.key.startsWith(r.key.split(/\[redacted\]/i)[0])) return 85;
       if (parsed.host && r.host === parsed.host && (mode !== 'exact' || parsed.kind === 'domain')) return 80;
       if (mode !== 'exact' && parsed.host && r.host && r.host.endsWith('.'+parsed.host)) return 60;
@@ -286,7 +308,7 @@
       $('summary').textContent='Invalid date range.';
       empty('Check the date range','The start date must be on or before the end date.'); return;
     }
-    $('search-mode-note').textContent = !q ? 'Browsing all reported indicators.' : mode === 'keyword' ? 'Keyword search across indicator, recorded date and reason.' : mode === 'exact' ? 'Exact or conservatively normalized matches only (domain queries match observed hostnames).' : parsed.kind === 'keyword' ? 'Keyword search across indicator, recorded date and reason.' : 'Recognized '+parsed.kind+' query · Exact matches first; domain relationships are context only.';
+    $('search-mode-note').textContent = !q ? 'Browsing all reported indicators.' : mode === 'keyword' ? 'Keyword search across indicator, recorded date and reason.' : mode === 'exact' ? 'Exact or conservatively normalized matches only (domain queries match observed hostnames).' : mode === 'smart' && publicMailboxQuery(parsed) ? 'Recognized email query · Public email provider: exact or normalized mailbox matches only. Search the domain directly to explore its reported observations.' : parsed.kind === 'keyword' ? 'Keyword search across indicator, recorded date and reason.' : 'Recognized '+parsed.kind+' query · Exact matches first; domain relationships are context only.';
     const rows = [];
     for (const r of records) {
       if (type !== 'all' && r.kind !== type) continue;
